@@ -67,6 +67,10 @@ if config["data"] == "mnist":
     model = Net().to(device)
     batch_size = config["mnist"]["batch_size"]
     train_loader, test_loader = get_loaders(dataset = config["data"], batch_size = batch_size)
+elif config["data"] == "cifar10":
+    model = Net(input_size = 32*32*3, output_size = 10).to(device)
+    batch_size = config["cifar10"]["batch_size"]
+    train_loader, test_loader = get_loaders(dataset = config["data"], batch_size = batch_size)
 else:
     input_size = config["synthetic_data"]["input_size"]
     output_size = config["synthetic_data"]["classes"]
