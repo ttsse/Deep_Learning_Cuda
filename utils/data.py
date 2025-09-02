@@ -15,6 +15,19 @@ def get_mnist_loaders(batch_size=64):
     
     return train_loader, test_loader
 
+def get_cifar10_loaders(batch_size=64):
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),  # Normalize to [-1, 1]
+        transforms.Lambda(lambda x: x.view(-1))  # Flatten the image to [3*32*32]
+    ])
+    train_set = datasets.CIFAR10('./data', train=True, download=True, transform=transform)
+    test_set = datasets.CIFAR10('./data', train=False, download=True, transform=transform)
+    train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True)
+    test_loader = DataLoader(test_set, batch_size=batch_size, shuffle=False)
+    
+    return train_loader, test_loader
+
 class SyntheticData(Dataset):
     """
     Synthetic dataset for compute performance profiling.
@@ -76,5 +89,7 @@ def get_loaders(dataset="mnist", **kwargs):
             num_classes=kwargs.get("num_classes", 10),
             batch_size=kwargs.get("batch_size", 64),
         )
+    elif dataset == "cifar10":
+        return get_cifar10_loaders(batch_size=kwargs.get("batch_size", 64))
     else:
         raise ValueError(f"Unknown dataset type: {dataset}")
